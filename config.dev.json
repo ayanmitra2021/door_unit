@@ -1,0 +1,40 @@
+{
+  "capture": { "width": 320, "height": 240, "quality": 0.6, "facingMode": "user" },
+  "fps": { "idle": 1, "active": 4 },
+  "gate": "always",
+  "motion": {
+    "pixelDiff": 18, "minAreaPct": 1.5, "maxAreaPct": 70,
+    "consecutiveFrames": 2, "bgAlpha": 0.05, "quietMs": 5000,
+    "ignoreRegions": []
+  },
+  "analysis": { "windowMs": 4000, "personMinFrames": 2 },
+  "detector": {
+    "model": "",
+    "inputSize": 320,
+    "personThreshold": 0.5, "personStrongThreshold": 0.75,
+    "animalClasses": ["cat", "dog", "bird", "horse", "cow", "sheep"],
+    "vehicleClasses": ["car", "motorcycle", "bus", "truck", "bicycle"]
+  },
+  "faces": { "enabled": false, "matchThreshold": null, "minVotes": 2, "deleteEnrollmentPhotos": true },
+  "inference": { "idleUnloadSec": 120, "threads": 1 },
+  "cooldown": { "sec": 90 },
+  "bell": { "debounceSec": 3 },
+  "quietHours": { "enabled": false, "start": "23:00", "end": "06:00", "timezone": "Asia/Kolkata" },
+  "offlineAfterSec": 120,
+  "live": {
+    "maxMinutes": 10,
+    "stunUrls": ["stun:stun.l.google.com:19302"],
+    "turn": { "enabled": false }
+  },
+  "retention": { "days": 14, "maxDiskMB": 5000 },
+  "egress": {
+    "source": "app",
+    "monthlyBudgetMB": 1024,
+    "warnPct": 60, "disableRelayPct": 85, "essentialOnlyPct": 95,
+    "overheadFactor": 1.15
+  },
+  "notify": {
+    "ntfy": { "enabled": false, "server": "https://ntfy.sh", "topicEnv": "NTFY_TOPIC" },
+    "telegram": { "enabled": true }
+  }
+}

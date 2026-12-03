@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "paths": {
+      "@door-unit/shared": ["./packages/shared/src/index.ts"],
+      "@door-unit/server": ["./packages/server/src/index.ts"],
+      "@door-unit/door-client": ["./packages/door-client/src/index.ts"],
+      "@door-unit/console": ["./packages/console/src/index.ts"]
+    }
+  },
+  "include": [
+    "packages/*/src/**/*.ts",
+    "packages/*/test/**/*.ts",
+    "packages/*/scripts/**/*.ts",
+    "*.config.ts"
+  ]
+}

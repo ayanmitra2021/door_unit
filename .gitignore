@@ -1,0 +1,75 @@
+# ── Implementation plan (local only) ──────────────────────────────────────────
+impl_plan.md
+
+# ── Environment and secrets ───────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+door.env
+*.env
+
+# ── Database and runtime data ─────────────────────────────────────────────────
+.data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# ── Snapshots and media ───────────────────────────────────────────────────────
+packages/server/snapshots/
+snapshots/
+
+# ── ML models (download with scripts/fetch-models.sh) ────────────────────────
+models/*.onnx
+models/*.ort
+models/*.pt
+models/*.bin
+models/*.tflite
+# Keep MODELS.md
+!models/MODELS.md
+
+# ── Test fixtures (may contain family faces — do not commit publicly) ─────────
+fixtures/
+# Keep synthetic/public-domain samples only if added explicitly
+
+# ── Node ─────────────────────────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+
+# ── Build outputs ─────────────────────────────────────────────────────────────
+packages/server/dist/
+packages/door-client/dist/
+packages/console/dist/
+packages/shared/dist/
+dist/
+
+# ── TypeScript incremental build cache ────────────────────────────────────────
+*.tsbuildinfo
+
+# ── Vite ──────────────────────────────────────────────────────────────────────
+packages/console/.vite/
+
+# ── OS and editor ─────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
+logs/
+*.log
+pino*.log
+
+# ── Coverage ──────────────────────────────────────────────────────────────────
+coverage/
+.vitest/
