@@ -23,6 +23,10 @@ const ConfigMsg = z.object({
   facingMode: z.enum(['user', 'environment']),
 });
 
+const PingMsg = z.object({
+  t: z.literal('ping'),
+});
+
 const StartLiveMsg = z.object({
   t: z.literal('start_live'),
   sessionId: z.string(),
@@ -43,7 +47,7 @@ const RtcServerMsg = z.object({
 
 const BellAckMsg = z.object({
   t: z.literal('bell_ack'),
-  id: z.string(),
+  ts: z.number(),
 });
 
 const RejectMsg = z.object({
@@ -54,6 +58,7 @@ const RejectMsg = z.object({
 export const ServerToDoorMsg = z.discriminatedUnion('t', [
   WelcomeMsg,
   ConfigMsg,
+  PingMsg,
   StartLiveMsg,
   StopLiveMsg,
   RtcServerMsg,
@@ -64,6 +69,7 @@ export const ServerToDoorMsg = z.discriminatedUnion('t', [
 export type ServerToDoorMsg = z.infer<typeof ServerToDoorMsg>;
 export type WelcomeMsg = z.infer<typeof WelcomeMsg>;
 export type ConfigMsg = z.infer<typeof ConfigMsg>;
+export type PingMsg = z.infer<typeof PingMsg>;
 export type StartLiveMsg = z.infer<typeof StartLiveMsg>;
 export type StopLiveMsg = z.infer<typeof StopLiveMsg>;
 export type RtcServerMsg = z.infer<typeof RtcServerMsg>;

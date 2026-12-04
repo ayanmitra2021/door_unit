@@ -3,31 +3,21 @@ import { z } from 'zod';
 const HelloMsg = z.object({
   t: z.literal('hello'),
   token: z.string(),
-  clientVersion: z.string(),
-  userAgent: z.string(),
-  caps: z.object({
-    webrtc: z.boolean(),
-    mic: z.boolean(),
-    speaker: z.boolean(),
-  }),
+  deviceId: z.string().optional(),
+  capabilities: z.array(z.string()).optional(),
 });
 
 const BellMsg = z.object({
   t: z.literal('bell'),
-  id: z.string().uuid(),
   ts: z.number(),
+  id: z.string().optional(),
 });
 
 const StatusMsg = z.object({
   t: z.literal('status'),
-  ts: z.number(),
-  fps: z.number(),
-  width: z.number().int(),
-  height: z.number().int(),
-  uptimeSec: z.number(),
-  visibility: z.enum(['visible', 'hidden']),
-  rtcState: z.string(),
   avgEncodeMs: z.number().optional(),
+  fps: z.number().optional(),
+  uptimeSec: z.number().optional(),
 });
 
 const RtcDoorMsg = z.object({
@@ -46,7 +36,11 @@ const LiveStateMsg = z.object({
 
 const PingDoorMsg = z.object({
   t: z.literal('ping'),
-  ts: z.number(),
+  ts: z.number().optional(),
+});
+
+const PongDoorMsg = z.object({
+  t: z.literal('pong_door'),
 });
 
 export const DoorToServerMsg = z.discriminatedUnion('t', [
@@ -56,6 +50,7 @@ export const DoorToServerMsg = z.discriminatedUnion('t', [
   RtcDoorMsg,
   LiveStateMsg,
   PingDoorMsg,
+  PongDoorMsg,
 ]);
 
 export type DoorToServerMsg = z.infer<typeof DoorToServerMsg>;
@@ -65,3 +60,4 @@ export type StatusMsg = z.infer<typeof StatusMsg>;
 export type RtcDoorMsg = z.infer<typeof RtcDoorMsg>;
 export type LiveStateMsg = z.infer<typeof LiveStateMsg>;
 export type PingDoorMsg = z.infer<typeof PingDoorMsg>;
+export type PongDoorMsg = z.infer<typeof PongDoorMsg>;

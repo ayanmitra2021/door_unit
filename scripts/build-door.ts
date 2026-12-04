@@ -18,4 +18,12 @@ await build({
   format: 'esm',
 });
 
+await build({
+  entryPoints: [join(root, 'packages/door-client/src/main.ts')],
+  bundle: true,
+  target: ['chrome110'],
+  outfile: join(distDir, 'main.js'),
+  format: 'esm',
+});
+
 console.log('Built → packages/door-client/dist/');

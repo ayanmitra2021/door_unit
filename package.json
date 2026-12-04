@@ -16,8 +16,10 @@
     "build:door": "tsx scripts/build-door.ts",
     "create-fixtures": "tsx scripts/create-fixtures.ts",
     "dev": "run-p dev:server dev:console",
+    "dev:lan": "run-p dev:server:lan dev:console",
     "dev:server": "tsx watch packages/server/src/main.ts",
-    "dev:console": "vite --config packages/console/vite.config.ts",
+    "dev:server:lan": "tsx watch packages/server/src/main.ts -- --lan",
+    "dev:console": "vite packages/console",
     "fake-door": "tsx packages/server/scripts/fake-door.ts"
   },
   "devDependencies": {

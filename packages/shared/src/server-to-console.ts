@@ -3,16 +3,13 @@ import { EventRecordSchema, EgressMeterSchema } from './events';
 
 const DoorStatusPayloadSchema = z.object({
   online: z.boolean(),
+  deviceId: z.string().nullable().optional(),
   fps: z.number().optional(),
-  lastFrameTs: z.number().nullable(),
-  deviceId: z.string().nullable(),
+  lastFrameTs: z.number().nullable().optional(),
 });
 
 const SettingsSummarySchema = z.object({
-  motionEnabled: z.boolean(),
-  facesEnabled: z.boolean(),
-  quietHoursEnabled: z.boolean(),
-  offlineAfterSec: z.number(),
+  fps: z.object({ idle: z.number(), active: z.number() }),
 });
 
 const SnapshotStateMsg = z.object({
@@ -31,13 +28,18 @@ const EventMsg = z.object({
 const DoorStatusMsg = z.object({
   t: z.literal('door_status'),
   online: z.boolean(),
+  deviceId: z.string().nullable().optional(),
   fps: z.number().optional(),
-  lastFrameTs: z.number().nullable(),
+  lastFrameTs: z.number().nullable().optional(),
 });
 
 const EgressMsg = z.object({
   t: z.literal('egress'),
-  meter: EgressMeterSchema,
+  monthlyBudgetMB: z.number(),
+  usedMB: z.number(),
+  pct: z.number(),
+  byCategory: z.record(z.number()),
+  month: z.string(),
 });
 
 const RtcRelayMsg = z.object({

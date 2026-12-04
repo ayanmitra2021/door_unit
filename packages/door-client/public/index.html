@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Door Unit</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; background: #111; color: #eee; font-family: sans-serif; height: 100vh; overflow: hidden; }
+
+    .screen { display: none; flex-direction: column; align-items: center; justify-content: center; height: 100vh; padding: 2rem; text-align: center; }
+    .screen.active { display: flex; }
+
+    h1 { font-size: 1.8rem; margin: 0 0 0.5rem; }
+    p  { color: #aaa; margin: 0.5rem 0; }
+
+    /* Pairing */
+    #code-input {
+      font-size: 2.5rem; letter-spacing: 0.6rem; text-align: center;
+      width: 11rem; padding: 0.5rem 0.75rem; border: 2px solid #555;
+      background: #222; color: #eee; border-radius: 8px; margin: 1rem 0;
+    }
+    #btn-pair {
+      padding: 0.75rem 2.5rem; font-size: 1.2rem;
+      background: #3b82f6; color: #fff; border: none; border-radius: 8px; cursor: pointer;
+    }
+    #pair-error { color: #f87171; min-height: 1.4em; font-size: 0.9rem; margin-top: 0.5rem; }
+
+    /* Idle */
+    #device-label { color: #666; font-size: 0.75rem; margin-bottom: 2rem; }
+    #btn-start {
+      font-size: 2rem; padding: 1.5rem 3rem;
+      background: #22c55e; color: #fff; border: none; border-radius: 1rem; cursor: pointer;
+    }
+    #idle-hint { color: #666; font-size: 0.8rem; margin-top: 1rem; }
+
+    /* Running */
+    #screen-running { justify-content: flex-start; padding: 0; }
+    #status-bar {
+      position: fixed; top: 0; left: 0; right: 0;
+      padding: 0.4rem 1rem; background: rgba(0,0,0,0.75);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.8rem; color: #ccc; z-index: 10;
+    }
+    #btn-bell {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      font-size: 1.5rem; padding: 1rem 2.5rem;
+      background: #f59e0b; color: #111; border: none; border-radius: 1rem; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Pairing screen -->
+  <div id="screen-pair" class="screen active">
+    <h1>Door Unit</h1>
+    <p>Enter the 6-digit code from the console:</p>
+    <input id="code-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off" />
+    <button id="btn-pair">Pair</button>
+    <p id="pair-error"></p>
+  </div>
+
+  <!-- Idle screen -->
+  <div id="screen-idle" class="screen">
+    <p id="device-label"></p>
+    <button id="btn-start">▶ Start</button>
+    <p id="idle-hint">Tap Start to begin streaming</p>
+  </div>
+
+  <!-- Running screen -->
+  <div id="screen-running" class="screen">
+    <div id="status-bar">
+      <span id="run-status">Connecting…</span>
+      <span id="run-fps"></span>
+    </div>
+    <button id="btn-bell">🔔 Bell</button>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
