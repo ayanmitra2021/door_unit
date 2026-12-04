@@ -31,8 +31,9 @@ models/*.tflite
 !models/MODELS.md
 
 # ── Test fixtures (may contain family faces — do not commit publicly) ─────────
-fixtures/
-# Keep synthetic/public-domain samples only if added explicitly
+# Ignore everything under fixtures/ except the synthetic sample set
+fixtures/*
+!fixtures/sample
 
 # ── Node ─────────────────────────────────────────────────────────────────────
 node_modules/

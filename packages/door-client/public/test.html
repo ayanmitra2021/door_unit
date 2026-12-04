@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Door Unit — Camera Test</title>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; background: #111; color: #eee; }
+    h1 { font-size: 1.5rem; }
+    #status { color: #aaa; margin: 0.5rem 0; }
+    #camera-list { margin-bottom: 1rem; }
+    button { background: #333; color: #eee; border: 1px solid #555; padding: 8px 16px; margin: 4px; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #444; }
+    video { width: 100%; max-width: 640px; background: #000; border-radius: 4px; display: block; margin-top: 1rem; }
+    #info { margin-top: 1rem; color: #aaa; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>Camera Test</h1>
+  <p id="status">Requesting camera permission…</p>
+  <div id="camera-list"></div>
+  <video id="preview" autoplay playsinline muted></video>
+  <div id="info"></div>
+  <script type="module" src="test.js"></script>
+</body>
+</html>

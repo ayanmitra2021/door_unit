@@ -8,6 +8,22 @@
 
 ---
 
+**Date:** 2026-12-04  
+**Section:** §1 (Phase 1 server skeleton)  
+**What the spec says:** Install `better-sqlite3` as a production dependency alongside Fastify.  
+**What was done instead:** `better-sqlite3` was deferred to Phase 2. Its native-build postinstall command (`prebuild-install || node-gyp rebuild`) uses the shell `||` operator, which PowerShell 5 rejects as a parse error — same root cause as the `&&` issue in Phase 0. `better-sqlite3` is not used until Phase 2 (auth/session storage). It will be added when needed, using `cmd.exe` as the script-shell for that one `npm install` invocation (or via Visual Studio Build Tools if a prebuilt binary is unavailable).  
+**Reason:** PowerShell 5 `script-shell` incompatibility with native-module build scripts.
+
+---
+
+**Date:** 2026-12-04  
+**Section:** §1 / ESLint config  
+**What the spec says:** Lint all TypeScript sources.  
+**What was done instead:** `packages/console/vite.config.ts` is excluded from ESLint via the `ignores` list. It is a build-tool configuration handled by Vite's own TypeScript pipeline, not the workspace-level `tsc --project` tree. Adding it to the root tsconfig would require pulling `vite` types into every package's type scope.  
+**Reason:** ESLint's `@typescript-eslint/parser` with `parserOptions.project` rejects files not included in the named tsconfig.
+
+---
+
 Each entry follows this format:
 
 **Date:** YYYY-MM-DD  

@@ -27,6 +27,6 @@ export default [
     },
   },
   {
-    ignores: ['**/dist/**', '**/node_modules/**', '*.config.js'],
+    ignores: ['**/dist/**', '**/node_modules/**', '*.config.js', '**/vite.config.ts'],
   },
 ];
