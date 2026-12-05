@@ -66,6 +66,10 @@ ws.addEventListener('message', (event) => {
   if (typeof event.data === 'string') {
     try {
       const msg = JSON.parse(event.data) as { t?: string };
+      if (msg.t === 'ping') {
+        ws.send(JSON.stringify({ t: 'pong_door' }));
+        return;
+      }
       console.log(`[fake-door] received: t=${msg.t ?? '?'}`);
     } catch {
       // ignore malformed

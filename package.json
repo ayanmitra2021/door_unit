@@ -20,7 +20,10 @@
     "dev:server": "tsx watch packages/server/src/main.ts",
     "dev:server:lan": "tsx watch packages/server/src/main.ts -- --lan",
     "dev:console": "vite packages/console",
-    "fake-door": "tsx packages/server/scripts/fake-door.ts"
+    "fake-door": "tsx packages/server/scripts/fake-door.ts",
+    "replay": "tsx packages/server/scripts/replay.ts",
+    "create-motion-fixtures": "tsx scripts/create-motion-fixtures.ts",
+    "seed-dev-token": "tsx scripts/seed-dev-token.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

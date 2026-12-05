@@ -6,13 +6,19 @@ import fastifyCookie from '@fastify/cookie';
 import fastifyRateLimit from '@fastify/rate-limit';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 import { openDb } from './db/index.js';
 import { loadConfig } from './config.js';
 import { registerRoutes } from './http/routes.js';
 import { registerAuthRoutes } from './http/auth.js';
-import { createDoorHandler } from './ws/door.js';
+import { createDoorHandler, sendConfigToAllDoors } from './ws/door.js';
 import { createConsoleHandler, broadcastToConsole } from './ws/console.js';
 import { flushToDb } from './egress/counter.js';
+import { frameBus } from './ws/frame-bus.js';
+import { MotionDetector } from './pipeline/motion.js';
+import { EventEngine } from './pipeline/engine.js';
+import { initSnapshotStore, runRetention } from './pipeline/snapshots.js';
+import { sendOfflineAlert } from './notify/index.js';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
@@ -27,9 +33,14 @@ if (isLan) {
   );
 }
 
+sharp.cache(false);
+sharp.concurrency(1);
+
 const config = loadConfig();
 const dataDir = process.env['DATA_DIR'] ?? './.data';
 const db = openDb(join(dataDir, 'door-unit.db'));
+
+initSnapshotStore(dataDir);
 
 const app = Fastify({ logger: { level: 'info' } });
 
@@ -53,6 +64,7 @@ const doorHandler = createDoorHandler({
   config,
   log: app.log,
   notifyConsole: broadcastToConsole,
+  onBell: (deviceId, ts) => engine.onBell(deviceId, ts),
 });
 
 await app.register(async (instance) => {
@@ -81,6 +93,56 @@ await app.register(async (instance) => {
     consoleHandler(socket as Parameters<typeof consoleHandler>[0], request);
   });
 });
+
+// Motion + event pipeline
+const motionDetector = new MotionDetector(config.motion);
+const engine = new EventEngine(
+  config,
+  db,
+  app.log,
+  async () => [], // inference stub — wired in Phase 5
+  (fps) => sendConfigToAllDoors({ fps }),
+);
+
+frameBus.subscribe((event) => {
+  motionDetector.update(event.jpeg).then((update) => {
+    if (update.started) engine.onMotionStart();
+    if (update.ended) engine.onMotionEnd();
+    void engine.onFrame(event.jpeg, event.ts);
+  }).catch((err: unknown) => app.log.warn('[pipeline] motion error: %s', String(err)));
+});
+
+// Offline monitor: alert if no frame received for offlineAfterSec
+let lastFrameTs = Date.now();
+frameBus.subscribe(() => { lastFrameTs = Date.now(); });
+
+setInterval(() => {
+  const elapsed = (Date.now() - lastFrameTs) / 1000;
+  if (elapsed > config.offlineAfterSec) {
+    app.log.warn('[offline] no frame for %ds', Math.round(elapsed));
+    void sendOfflineAlert('unknown', config, app.log);
+  }
+}, config.offlineAfterSec * 1000);
+
+// Nightly retention job: run once at startup and then every 24 h aligned to midnight UTC
+function scheduleRetention(): void {
+  const now = new Date();
+  const msUntilMidnight =
+    (24 * 60 * 60 * 1000) -
+    (now.getUTCHours() * 3600 + now.getUTCMinutes() * 60 + now.getUTCSeconds()) * 1000 -
+    now.getUTCMilliseconds();
+
+  setTimeout(() => {
+    void runRetention(db, config.retention.days, config.retention.maxDiskMB)
+      .then(() => app.log.info('[retention] nightly job done'))
+      .catch((err: unknown) => app.log.warn('[retention] error: %s', String(err)));
+    setInterval(
+      () => void runRetention(db, config.retention.days, config.retention.maxDiskMB),
+      24 * 60 * 60 * 1000,
+    );
+  }, msUntilMidnight);
+}
+scheduleRetention();
 
 // Log memory usage every minute
 setInterval(() => {

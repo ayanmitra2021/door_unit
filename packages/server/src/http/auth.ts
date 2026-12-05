@@ -111,4 +111,30 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
         .send(frame.jpeg);
     },
   );
+
+  // GET /api/snapshot/:eventId — serve saved snapshot for an event (requires session)
+  app.get(
+    '/api/snapshot/:eventId',
+    { preHandler: requireSession },
+    async (request, reply) => {
+      const { eventId } = request.params as { eventId: string };
+      const db = getDb();
+      const row = db
+        .prepare('SELECT snapshot_path FROM events WHERE id = ?')
+        .get(eventId) as { snapshot_path: string | null } | undefined;
+
+      if (!row?.snapshot_path) return reply.code(404).send({ error: 'Snapshot not found' });
+
+      const { readFile } = await import('node:fs/promises');
+      try {
+        const jpeg = await readFile(row.snapshot_path);
+        return reply
+          .header('Content-Type', 'image/jpeg')
+          .header('Cache-Control', 'max-age=86400')
+          .send(jpeg);
+      } catch {
+        return reply.code(404).send({ error: 'Snapshot file missing' });
+      }
+    },
+  );
 }

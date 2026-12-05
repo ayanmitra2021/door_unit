@@ -11,11 +11,22 @@ const PING_INTERVAL_MS = 10_000;
 const PONG_TIMEOUT_MS = 30_000;
 const MAX_PAYLOAD = 256 * 1024; // 256 KB
 
-// Online devices: deviceId → close function
-const onlineDevices = new Map<string, () => void>();
+// Online devices: deviceId → { close, sendConfig }
+interface DeviceHandle {
+  close: () => void;
+  sendConfig: (fps: number) => void;
+}
+const onlineDevices = new Map<string, DeviceHandle>();
 
 export function getOnlineDeviceIds(): string[] {
   return [...onlineDevices.keys()];
+}
+
+/** Broadcast an fps config update to all online door clients. */
+export function sendConfigToAllDoors(config: { fps: number; width?: number; height?: number; quality?: number; gate?: string; facingMode?: string }): void {
+  for (const handle of onlineDevices.values()) {
+    handle.sendConfig(config.fps);
+  }
 }
 
 export function createDoorHandler(deps: {
@@ -23,8 +34,9 @@ export function createDoorHandler(deps: {
   config: Config;
   log: FastifyBaseLogger;
   notifyConsole: (msg: object) => void;
+  onBell?: (deviceId: string, ts: number) => Promise<void>;
 }) {
-  const { db, config, log, notifyConsole } = deps;
+  const { db, config, log, notifyConsole, onBell } = deps;
   const maxFps = config.fps.active * 2;
   const minFrameIntervalMs = 1000 / maxFps;
 
@@ -54,6 +66,7 @@ export function createDoorHandler(deps: {
         onlineDevices.delete(deviceId);
         notifyConsole({ t: 'door_status', online: false, deviceId });
         log.info('[door] %s offline', deviceId);
+        deviceId = undefined;
       }
     }
 
@@ -106,7 +119,20 @@ export function createDoorHandler(deps: {
           }
           deviceId = device.id;
           touchDevice(db, deviceId);
-          onlineDevices.set(deviceId, () => socket.close());
+          onlineDevices.set(deviceId, {
+            close: () => socket.close(),
+            sendConfig: (fps: number) => {
+              socket.send(JSON.stringify({
+                t: 'config',
+                fps,
+                width: config.capture.width,
+                height: config.capture.height,
+                quality: config.capture.quality,
+                gate: config.gate,
+                facingMode: config.capture.facingMode,
+              }));
+            },
+          });
 
           socket.send(
             JSON.stringify({
@@ -135,6 +161,7 @@ export function createDoorHandler(deps: {
         if (msg.t === 'bell') {
           log.info('[door] bell pressed by %s', deviceId);
           notifyConsole({ t: 'bell', deviceId, ts: msg.ts });
+          if (onBell && deviceId) void onBell(deviceId, msg.ts);
           socket.send(JSON.stringify({ t: 'bell_ack', ts: msg.ts }));
           return;
         }

@@ -71,8 +71,9 @@ export function createConsoleHandler(deps: {
           },
           events: events.map((e) => ({
             id: e.id, ts: e.ts, deviceId: e.device_id, kind: e.kind,
-            detail: e.detail ?? undefined, snapshotPath: e.snapshot_path ?? undefined,
-            ackedAt: e.acked_at ?? undefined,
+            detail: e.detail ? (JSON.parse(e.detail) as Record<string, unknown>) : undefined,
+            snapshotPath: e.snapshot_path,
+            ackedAt: e.acked_at,
             notifiedChannels: JSON.parse(e.notified_channels) as string[],
           })),
           egress: {
